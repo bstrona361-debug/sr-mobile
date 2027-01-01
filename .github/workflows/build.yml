@@ -1,0 +1,193 @@
+name: Build APK
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v5
+        with:
+          gradle-version: 8.9
+      - name: Create Android project
+        run: |
+          set -e
+          cat snowrace.part1.bin snowrace.part2.bin snowrace.part3.bin > game.gz
+          mkdir -p app/src/main/assets app/src/main/java/ua/snowrace/game app/src/main/res/drawable
+          gunzip -c game.gz > app/src/main/assets/index.html
+          echo "822f16cc9ffd7215a976d7b0f117b4df16c61865d918f06d8b340dfd0f9ad07e  app/src/main/assets/index.html" | sha256sum -c -
+          rm game.gz
+          echo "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" | base64 -d > app/key.jks
+          
+          cat > settings.gradle <<'EOF'
+          pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
+          dependencyResolutionManagement { repositories { google(); mavenCentral() } }
+          rootProject.name = "SnowRace"
+          include ":app"
+          EOF
+          
+          cat > build.gradle <<'EOF'
+          plugins { id "com.android.application" version "8.7.3" apply false }
+          EOF
+          
+          cat > app/build.gradle <<'EOF'
+          plugins { id "com.android.application" }
+          android {
+              namespace "ua.snowrace.game"
+              compileSdk 35
+              defaultConfig {
+                  applicationId "ua.snowrace.game"
+                  minSdk 24
+                  targetSdk 34
+                  versionCode 717
+                  versionName "7.17"
+              }
+              signingConfigs {
+                  debug {
+                      storeFile file("key.jks")
+                      storePassword "android"
+                      keyAlias "key"
+                      keyPassword "android"
+                  }
+              }
+          }
+          EOF
+          
+          cat > app/src/main/AndroidManifest.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+              <application
+                  android:label="Snow Race"
+                  android:icon="@drawable/icon"
+                  android:largeHeap="true"
+                  android:hardwareAccelerated="true"
+                  android:theme="@android:style/Theme.Black.NoTitleBar.Fullscreen">
+                  <activity
+                      android:name="ua.snowrace.game.MainActivity"
+                      android:exported="true"
+                      android:screenOrientation="fullUser"
+                      android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden|keyboard|uiMode">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN" />
+                          <category android:name="android.intent.category.LAUNCHER" />
+                      </intent-filter>
+                  </activity>
+              </application>
+          </manifest>
+          EOF
+          
+          cat > app/src/main/res/drawable/icon.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="108dp" android:height="108dp"
+              android:viewportWidth="108" android:viewportHeight="108">
+              <path android:fillColor="#1565C0" android:pathData="M0,0h108v108h-108z"/>
+              <path android:fillColor="#FFFFFF" android:pathData="M8,88L42,34L56,56L70,40L100,88Z"/>
+              <path android:fillColor="#90CAF9" android:pathData="M42,34L52,50L46,47L41,54L36,48L32,50Z"/>
+          </vector>
+          EOF
+          
+          cat > app/src/main/java/ua/snowrace/game/MainActivity.java <<'EOF'
+          package ua.snowrace.game;
+          
+          import android.app.Activity;
+          import android.os.Bundle;
+          import android.view.View;
+          import android.view.WindowManager;
+          import android.webkit.WebChromeClient;
+          import android.webkit.WebResourceRequest;
+          import android.webkit.WebResourceResponse;
+          import android.webkit.WebSettings;
+          import android.webkit.WebView;
+          import android.webkit.WebViewClient;
+          import android.widget.Toast;
+          import java.io.IOException;
+          
+          public class MainActivity extends Activity {
+              private static final String HOST = "appassets.androidplatform.net";
+              private WebView web;
+              private long lastBack;
+          
+              @Override
+              protected void onCreate(Bundle state) {
+                  super.onCreate(state);
+                  getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                  web = new WebView(this);
+                  WebSettings s = web.getSettings();
+                  s.setJavaScriptEnabled(true);
+                  s.setDomStorageEnabled(true);
+                  s.setMediaPlaybackRequiresUserGesture(false);
+                  s.setTextZoom(100);
+                  web.setWebChromeClient(new WebChromeClient());
+                  web.setWebViewClient(new WebViewClient() {
+                      @Override
+                      public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
+                          if (HOST.equals(r.getUrl().getHost()) && "/index.html".equals(r.getUrl().getPath())) {
+                              try {
+                                  return new WebResourceResponse("text/html", "utf-8", getAssets().open("index.html"));
+                              } catch (IOException e) {
+                                  return null;
+                              }
+                          }
+                          return null;
+                      }
+                  });
+                  setContentView(web);
+                  web.loadUrl("https://" + HOST + "/index.html");
+              }
+          
+              private void hideBars() {
+                  getWindow().getDecorView().setSystemUiVisibility(
+                          View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+                          | View.SYSTEM_UI_FLAG_FULLSCREEN
+                          | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                          | View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                          | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                          | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION);
+              }
+          
+              @Override
+              public void onWindowFocusChanged(boolean focus) {
+                  super.onWindowFocusChanged(focus);
+                  if (focus) hideBars();
+              }
+          
+              @Override
+              protected void onPause() {
+                  web.onPause();
+                  super.onPause();
+              }
+          
+              @Override
+              protected void onResume() {
+                  super.onResume();
+                  web.onResume();
+              }
+          
+              @Override
+              public void onBackPressed() {
+                  long now = System.currentTimeMillis();
+                  if (now - lastBack < 2000) {
+                      finish();
+                  } else {
+                      lastBack = now;
+                      Toast.makeText(this, "Натисніть ще раз, щоб вийти", Toast.LENGTH_SHORT).show();
+                  }
+              }
+          }
+          EOF
+      - name: Build
+        run: |
+          gradle --no-daemon :app:assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk SnowRace-7.17.apk
+      - uses: actions/upload-artifact@v6
+        with:
+          name: SnowRace-apk
+          path: SnowRace-7.17.apk
